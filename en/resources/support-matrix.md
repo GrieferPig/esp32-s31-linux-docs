@@ -100,7 +100,8 @@ These results apply to the Waveshare ESP32-P4-WIFI6-DEV-KIT with a 5-inch Raspbe
 | LEDC PWM | A device-tree test routed channel 0 to GPIO3 and measured about 999 Hz through PCNT. Tests covered 25%, 75%, 0%, 100% and disabled output. The default board leaves the output pin available |
 | Motor-control PWM | Both groups produced 1 kHz at 25% duty. Hardware capture returned a 1 ms period and 250 μs on time. Disabling the paired output preserved the waveform |
 | RMT pulse transceiver | The bundled LIRC driver returned all five pulses at their exact programmed durations over a GPIO3 loopback. The board leaves the pin available by default |
-| ESP-Hosted C6 | SDIO commands can time out at cold boot. Reprobing bound function 1 and restored CMD52 and CMD53 reads. Receive length, transmit credits and interrupt status remained zero, with no NG startup packet. Wi-Fi and Bluetooth with a Windows peer remain unverified |
+| AES and SHA | All 13 hardware known-answer cases passed. Tests covered seven SHA variants, interleaved hash state, and AES-128/256 ECB, CBC and CTR |
+| ESP-Hosted C6 | SDIO commands can time out at cold boot. Reprobing bound function 1 and restored CMD52 and CMD53 reads. The official MCU Linux driver also bound function 1. CMD52 acknowledged the open-data-path write, but receive length, transmit credits and interrupt status stayed at zero. Wi-Fi and Bluetooth with a Windows peer remain unverified |
 
 ## Testing
 
