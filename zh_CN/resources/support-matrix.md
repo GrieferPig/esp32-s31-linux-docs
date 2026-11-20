@@ -86,12 +86,12 @@ D-Bus 及相关库文件。仅选择 BlueZ 软件包并不足够。见 [post-bui
 | 功能 | 板上验证 |
 |---|---|
 | U-Boot、Linux 和 Buildroot | 多次 EN 冷启动经默认 USB Serial/JTAG 控制台进入双核 Linux shell。文件、管道和 tmpfs 测试通过，16 KiB 控制台输出逐字节一致。重编的 SPL 和 U-Boot proper 通过 64 KiB PSRAM 交接区加载 65,281 字节 DTB 并进入 shell |
-| I²C1、MIPI DSI 和 GT911 | 先前已在 GPIO7/GPIO8 验证 720×1280 RGB565 帧缓冲、扫描中断、GT911 和背光。之后两轮 EN 测试中，借用 I3C 的旧式 I²C 模式读取面板 MCU 的 ID，0x45 在发出寄存器号前就返回地址 NACK。GT911 和 ES8311 在同一引脚应答，先前通过的镜像也复现了故障。当前默认配置的 framebuffer 和触摸驱动仍在等待背光和稳压器。 |
+| I²C1、MIPI DSI 和 GT911 | 先前已在 GPIO7/GPIO8 验证 720×1280 RGB565 帧缓冲、扫描中断、GT911 和背光。之后两轮 EN 测试中，借用 I3C 的旧式 I²C 模式读取面板 MCU 的 ID，0x45 在发出寄存器号前就返回地址 NACK。GT911 和 ES8311 在同一引脚应答，先前通过的镜像也复现了故障。当前默认配置的 framebuffer 和触摸驱动仍在等待背光和稳压器。 独立 ESP-IDF 固件使用硬件 I²C1 在 GPIO7/GPIO8 上以 100 kHz 复测，两次 EN 复位后 0x45 均未应答。同总线的 GT911 和 ES8311 均应答，ES8311 ID 寄存器返回 0x83。 |
 | I²C0 | 测试设备树把原 GPIO7/GPIO8 路由到 HP I²C0。32 次组合传输均读到 GT911 ID，并读出 ES8311 的两字节 ID。空地址返回 ENXIO，紧接的 GT911 传输通过。IRQ44 共触发 36 次 |
 | LP I²C | GPIO7/GPIO8 以 100 kHz 在两次 EN 硬复位后分别通过 32 次 GT911 读取、ES8311 ID、NACK 恢复，以及 15、16、17、32、40 字节 GT911 读取。16 字节 FIFO 满时须设置硬件 NACK 才会完成 STOP。标准设备树选择 HP I²C1 |
 | microSD 和 USB 2.0 高速主机 | 分别识别 SD 卡和经集线器连接的 U 盘，每个设备独立重复读取 1 MiB，散列一致 |
 | USB 2.0 全速设备 | 测试设备树把调试接口设为固定设备角色，Windows 枚举为 COM12。两次 EN 复位和一次 gadget 解绑再绑定之后，双向各 8,193 字节的校验均一致。恢复默认设备树后，USB Serial/JTAG 和高速 USB 存储回归通过。全速主机模式尚未实测 |
-| RMII 以太网 | 100 Mbps 全双工，获取 IPv4 DHCP 租约。IPv6 发送 32 个 1440 字节请求并全部收到回包，错误计数为零。 stmmac 的 PTP 硬件时钟三次测量均正常推进，每次约 150 ms。 |
+| RMII 以太网 | 100 Mbps 全双工，获取 IPv4 DHCP 租约。IPv6 发送 32 个 1440 字节请求并全部收到回包，错误计数为零。 stmmac 的 PTP 硬件时钟三次测量均正常推进，每次约 150 ms。 后续集成全部已移植外设的镜像在两次 EN 启动后均无法打开 eth0。JTAG 在失败处捕获到 0x3000 字节的请求，需要 4 个对齐页，而共享 SRAM DMA 池的 17 页中已有 13 页占用。上面的 100 Mbps 流量结果来自早期镜像。 |
 | I²S 和 ES8311 | I²S0、I²S1 和 I²S2 均通过 48 kHz 麦克风采集和 codec 全双工数字回环测试，播放和采集各 47,872 帧。默认使用 I²S0，I²S1 和 I²S2 通过各自的测试设备树使用同一组 codec 引脚。扬声器输出尚未实测 |
 | 定时器组看门狗、PCNT 和 AHB GDMA | 两个看门狗分别通过启动、喂狗和解除。PCNT 实测 SDIO CLK 和 CMD 边沿。GDMA 音频传输及 SRAM、PSRAM 各一次 1 KiB 按字节验证通过。两轮内核 dmatest 各完成 16 次随机偏移复制，均零失败 |
 | AXI GDMA | 三组通道各完成 SRAM 和 PSRAM 的 1 KiB 复制，以及 PSRAM 的 1 KiB 填充。逐字节比较均通过，三路 RX 中断均触发。内核 dmatest 的 16 次随机偏移复制全部通过。外设触发传输尚未实测 |
