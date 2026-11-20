@@ -90,6 +90,7 @@ D-Bus 及相关库文件。仅选择 BlueZ 软件包并不足够。见 [post-bui
 | I²C0 | 测试设备树把原 GPIO7/GPIO8 路由到 HP I²C0。32 次组合传输均读到 GT911 ID，并读出 ES8311 的两字节 ID。空地址返回 ENXIO，紧接的 GT911 传输通过。IRQ44 共触发 36 次 |
 | LP I²C | GPIO7/GPIO8 以 100 kHz 在两次 EN 硬复位后分别通过 32 次 GT911 读取、ES8311 ID、NACK 恢复，以及 15、16、17、32、40 字节 GT911 读取。16 字节 FIFO 满时须设置硬件 NACK 才会完成 STOP。标准设备树选择 HP I²C1 |
 | microSD 和 USB 2.0 高速主机 | 分别识别 SD 卡和经集线器连接的 U 盘，每个设备独立重复读取 1 MiB，散列一致 |
+| USB 2.0 全速设备 | 测试设备树把调试接口设为固定设备角色，Windows 枚举为 COM12。两次 EN 复位和一次 gadget 解绑再绑定之后，双向各 8,193 字节的校验均一致。恢复默认设备树后，USB Serial/JTAG 和高速 USB 存储回归通过。全速主机模式尚未实测 |
 | RMII 以太网 | 100 Mbps 全双工，获取 IPv4 DHCP 租约。IPv6 发送 32 个 1440 字节请求并全部收到回包，错误计数为零。 stmmac 的 PTP 硬件时钟三次测量均正常推进，每次约 150 ms。 |
 | I²S 和 ES8311 | I²S0、I²S1 和 I²S2 均通过 48 kHz 麦克风采集和 codec 全双工数字回环测试，播放和采集各 47,872 帧。默认使用 I²S0，I²S1 和 I²S2 通过各自的测试设备树使用同一组 codec 引脚。扬声器输出尚未实测 |
 | 定时器组看门狗、PCNT 和 AHB GDMA | 两个看门狗分别通过启动、喂狗和解除。PCNT 实测 SDIO CLK 和 CMD 边沿。GDMA 音频传输及 SRAM、PSRAM 各一次 1 KiB 按字节验证通过。两轮内核 dmatest 各完成 16 次随机偏移复制，均零失败 |
