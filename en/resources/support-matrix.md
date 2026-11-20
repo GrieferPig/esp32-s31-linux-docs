@@ -90,7 +90,7 @@ These results apply to the Waveshare ESP32-P4-WIFI6-DEV-KIT with a 5-inch Raspbe
 
 | Feature | Board verification |
 |---|---|
-| U-Boot, Linux and Buildroot | Repeated EN resets reached a dual-hart Linux shell and passed file, pipe and tmpfs checks |
+| U-Boot, Linux and Buildroot | Repeated EN resets reached a dual-hart Linux shell on the default USB Serial/JTAG console. File, pipe and tmpfs checks passed. A 16 KiB console transfer matched byte-for-byte |
 | I²C1, MIPI DSI and GT911 | Detected the display controller and GT911 on GPIO7/GPIO8. Verified the 720×1280 RGB565 framebuffer, scanout interrupts and backlight. Touch gestures remain untested |
 | microSD and USB 2.0 high-speed host | Detected the microSD card and a USB flash drive on a hub. Two independent 1 MiB reads from each device produced matching hashes |
 | RMII Ethernet | 100 Mbps full duplex with IPv4 DHCP. All 32 IPv6 requests with 1440-byte payloads returned, with zero errors |

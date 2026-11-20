@@ -85,7 +85,7 @@ D-Bus 及相关库文件。仅选择 BlueZ 软件包并不足够。见 [post-bui
 
 | 功能 | 板上验证 |
 |---|---|
-| U-Boot、Linux 和 Buildroot | 多次冷启动进入双核 Linux shell，执行了文件、管道和 tmpfs 测试 |
+| U-Boot、Linux 和 Buildroot | 多次 EN 冷启动经默认 USB Serial/JTAG 控制台进入双核 Linux shell。文件、管道和 tmpfs 测试通过，16 KiB 控制台输出逐字节一致 |
 | I²C1、MIPI DSI 和 GT911 | GPIO7/GPIO8 上识别屏幕控制器及 GT911。验证了 720×1280 RGB565 帧缓冲、扫描中断及背光调节。触摸手势待验证 |
 | microSD 和 USB 2.0 高速主机 | 分别识别 SD 卡和经集线器连接的 U 盘，每个设备独立重复读取 1 MiB，散列一致 |
 | RMII 以太网 | 100 Mbps 全双工，获取 IPv4 DHCP 租约。IPv6 发送 32 个 1440 字节请求并全部收到回包，错误计数为零 |
