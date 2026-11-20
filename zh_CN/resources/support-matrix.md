@@ -88,8 +88,9 @@ D-Bus 及相关库文件。仅选择 BlueZ 软件包并不足够。见 [post-bui
 | U-Boot、Linux 和 Buildroot | 多次 EN 冷启动经默认 USB Serial/JTAG 控制台进入双核 Linux shell。文件、管道和 tmpfs 测试通过，16 KiB 控制台输出逐字节一致 |
 | I²C1、MIPI DSI 和 GT911 | 先前已在 GPIO7/GPIO8 验证 720×1280 RGB565 帧缓冲、扫描中断、GT911 和背光。后续面板 MCU 的 0x45 地址不再应答 PWM 写入，用先前通过的同一镜像复现。GT911 与 ES8311 仍能应答 I²C 事务，帧缓冲读写仍通过 |
 | I²C0 | 测试设备树把原 GPIO7/GPIO8 路由到 HP I²C0。32 次组合传输均读到 GT911 ID，并读出 ES8311 的两字节 ID。空地址返回 ENXIO，紧接的 GT911 传输通过。IRQ44 共触发 36 次 |
+| LP I²C | GPIO7/GPIO8 以 100 kHz 在两次 EN 硬复位后分别通过 32 次 GT911 读取、ES8311 ID、NACK 恢复，以及 15、16、17、32、40 字节 GT911 读取。16 字节 FIFO 满时须设置硬件 NACK 才会完成 STOP。标准设备树选择 HP I²C1 |
 | microSD 和 USB 2.0 高速主机 | 分别识别 SD 卡和经集线器连接的 U 盘，每个设备独立重复读取 1 MiB，散列一致 |
-| RMII 以太网 | 100 Mbps 全双工，获取 IPv4 DHCP 租约。IPv6 发送 32 个 1440 字节请求并全部收到回包，错误计数为零 |
+| RMII 以太网 | 100 Mbps 全双工，获取 IPv4 DHCP 租约。IPv6 发送 32 个 1440 字节请求并全部收到回包，错误计数为零。 stmmac 的 PTP 硬件时钟三次测量均正常推进，每次约 150 ms。 |
 | I²S 和 ES8311 | 48 kHz 麦克风采集及编解码器数字回环全双工通过。扬声器外放待验证 |
 | 定时器组看门狗、PCNT 和 AHB GDMA | 两个看门狗分别通过启动、喂狗和解除。PCNT 实测 SDIO CLK 和 CMD 边沿。GDMA 音频传输及 SRAM、PSRAM 各一次 1 KiB 按字节验证通过。两轮内核 dmatest 各完成 16 次随机偏移复制，均零失败 |
 | AXI GDMA | 三组通道各完成 SRAM 和 PSRAM 的 1 KiB 复制，以及 PSRAM 的 1 KiB 填充。逐字节比较均通过，三路 RX 中断均触发。内核 dmatest 的 16 次随机偏移复制全部通过。外设触发传输尚未实测 |
