@@ -96,6 +96,7 @@ These results apply to the Waveshare ESP32-P4-WIFI6-DEV-KIT with a 5-inch Raspbe
 | RMII Ethernet | 100 Mbps full duplex with IPv4 DHCP. All 32 IPv6 requests with 1440-byte payloads returned, with zero errors |
 | I²S and ES8311 | Verified 48 kHz microphone capture and simultaneous playback and capture in codec digital loopback. Speaker output remains untested |
 | Timer-group watchdogs, PCNT and AHB GDMA | Armed, serviced and disarmed both watchdogs. PCNT counted edges on the SDIO pins. AHB GDMA transferred audio and passed byte comparisons for one 1 KiB copy in SRAM and one in PSRAM. Two runs of kernel dmatest each completed 16 randomized copies with zero failures |
+| AXI GDMA | All three channel pairs copied 1 KiB in coherent SRAM and in PSRAM and filled 1 KiB of PSRAM. Byte comparisons and all three RX interrupts passed. Kernel dmatest passed 16 randomized PSRAM copies. Peripheral-triggered transfers remain unverified |
 | On-chip temperature sensor | hwmon reported about 37.8°C. Lowering the alarm threshold triggered one hardware interrupt, and restoring the threshold cleared the alarm |
 | LEDC PWM | A device-tree test routed channel 0 to GPIO3 and measured about 999 Hz through PCNT. Tests covered 25%, 75%, 0%, 100% and disabled output. The default board leaves the output pin available |
 | Motor-control PWM | Both groups produced 1 kHz at 25% duty. Hardware capture returned a 1 ms period and 250 μs on time. Disabling the paired output preserved the waveform |
