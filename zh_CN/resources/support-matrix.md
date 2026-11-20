@@ -86,7 +86,7 @@ D-Bus 及相关库文件。仅选择 BlueZ 软件包并不足够。见 [post-bui
 | 功能 | 板上验证 |
 |---|---|
 | U-Boot、Linux 和 Buildroot | 多次 EN 冷启动经默认 USB Serial/JTAG 控制台进入双核 Linux shell。文件、管道和 tmpfs 测试通过，16 KiB 控制台输出逐字节一致。重编的 SPL 和 U-Boot proper 通过 64 KiB PSRAM 交接区加载 65,281 字节 DTB 并进入 shell |
-| I²C1、MIPI DSI 和 GT911 | 先前已在 GPIO7/GPIO8 验证 720×1280 RGB565 帧缓冲、扫描中断、GT911 和背光。后续面板 MCU 的 0x45 地址不再应答 PWM 写入，用先前通过的同一镜像复现。GT911 与 ES8311 仍能应答 I²C 事务，帧缓冲读写仍通过 |
+| I²C1、MIPI DSI 和 GT911 | 先前已在 GPIO7/GPIO8 验证 720×1280 RGB565 帧缓冲、扫描中断、GT911 和背光。之后两轮 EN 测试中，借用 I3C 的旧式 I²C 模式读取面板 MCU 的 ID，0x45 在发出寄存器号前就返回地址 NACK。GT911 和 ES8311 在同一引脚应答，先前通过的镜像也复现了故障。当前默认配置的 framebuffer 和触摸驱动仍在等待背光和稳压器。 |
 | I²C0 | 测试设备树把原 GPIO7/GPIO8 路由到 HP I²C0。32 次组合传输均读到 GT911 ID，并读出 ES8311 的两字节 ID。空地址返回 ENXIO，紧接的 GT911 传输通过。IRQ44 共触发 36 次 |
 | LP I²C | GPIO7/GPIO8 以 100 kHz 在两次 EN 硬复位后分别通过 32 次 GT911 读取、ES8311 ID、NACK 恢复，以及 15、16、17、32、40 字节 GT911 读取。16 字节 FIFO 满时须设置硬件 NACK 才会完成 STOP。标准设备树选择 HP I²C1 |
 | microSD 和 USB 2.0 高速主机 | 分别识别 SD 卡和经集线器连接的 U 盘，每个设备独立重复读取 1 MiB，散列一致 |
@@ -114,7 +114,7 @@ D-Bus 及相关库文件。仅选择 BlueZ 软件包并不足够。见 [post-bui
 | 像素处理加速器 | 两次 EN 硬复位后，原生 V4L2 RGB565 通过了最高 640×480 的 90° 旋转、水平和垂直镜像以及 2 倍和 1.5 倍缩放。交替运行 SRM 与内存拷贝时，两组 2D DMA 的连续和跨行拷贝均通过。使用两条 DMA 通道做寄存器级验证，RGB565 矩形填充均通过。720×1280 V4L2 测试分配第二张图像时遇到连续 PSRAM 不足。混合模式尚未实测。 |
 | UHCI UART DMA | UART4 可选设备树把 AHB GDMA 通道对 2 分配给 UHCI，并保留低功耗 ADC 单次读取。GPIO3 回环每次打开分别收发 22,099 字节，覆盖 1,200 至 921,600 波特率，其中 16,397 字节的连续传输跨越了 RX 环形缓冲区。最终测试连续两次打开，累计收到 38 次 RX 和 34 次 TX DMA 中断。标准设备树保留高性能 ADC 缓冲采集。外部串口设备和 UART0–3 的 DMA 路径尚未实测。 |
 | I3C 主控 | GPIO4/5 可选设备树注册了纯 I3C 总线，空总线的 RSTDAA、DISEC 和 ENTDAA 共收到三次硬件响应。在 GPIO7/8 的旧式 I²C 模式下，两次 EN 硬复位均通过 32 次 GT911 组合读、ES8311 两个 ID 寄存器、最长 128 字节 FIFO 读取以及地址 NACK 后恢复。每轮探测后收到 43 次传输中断。原生目标枚举及 SDR 数据传输尚未实测。 |
-| ESP-Hosted C6 | 冷启动时存在 SDIO 响应超时。重新探测后功能 1 绑定，CMD52 和 CMD53 读取成功，接收长度、发送额度和中断状态均为零。Espressif MCU Linux 驱动也成功绑定功能 1。CMD52 打开数据路径成功返回，C6 仍未发送初始化包。1 位 400 kHz 同样复现。CIS 声明使能超时为 0 ms，卡接受 IOE=0x02 后仍返回 IOR=0x00。Espressif IDF a602e67b0bf 在 1 位 400 kHz 下两次 EN 硬复位，均复现相同的 IOE、IOR 值和随后的 CMD52 超时。C6 的 BOOT 和 UART 走板上的 C6 排针。Wi‑Fi 和 Windows 蓝牙对端待验证 |
+| ESP-Hosted C6 | 失败的探测中功能 1 未就绪。卡接受 IOE=0x02，随后读取 IOR=0x00。独立的 ESP-IDF 主机在 1 位 400 kHz 下复现了这两个值。同一接线上，GPIO 发送只读 CMD52 在重新初始化后收到了 CRC 正确的 R5，两轮未写 IOE 的对照分别在 41 ms 和 62 ms 处观察到超时。62 ms 时，GPIO 和 MMC 主控发送 CMD5 也均超时。P4 端 GPIO54 仍为高，空闲时钟仍有跳变。C6 端固件状态和供电电压尚未测得。原理图显示 C6 的 BOOT 和 UART 接至 P2。Wi‑Fi 和 Windows 蓝牙对端尚未验证。 |
 
 ## 测试
 
