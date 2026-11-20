@@ -103,6 +103,7 @@ These results apply to the Waveshare ESP32-P4-WIFI6-DEV-KIT with a 5-inch Raspbe
 | AES and SHA | All 13 hardware known-answer cases passed. Tests covered seven SHA variants, interleaved hash state, and AES-128/256 ECB, CBC and CTR |
 | TWAI Classic CAN | All three controllers returned standard, extended and remote frames over a GPIO3 self-test route at 500, 125 and 10 kbit/s. Each reported 9 TX, 9 RX and zero errors. External CAN transceivers and wiring remain untested |
 | RSA and ECC | RSA-2048/4096 matched independent encryption vectors and decrypted them successfully. P-256 ECDH generated the expected public keys and shared secret and rejected invalid peer points |
+| Timer-group counters | All four 54-bit timer channels passed exact maximum loads, range checks, 1 MHz up-counts and 500 kHz down-counts across wraparound. Both watchdogs still passed their ioctl test |
 | ESP-Hosted C6 | SDIO commands can time out at cold boot. Reprobing bound function 1 and restored CMD52 and CMD53 reads. The official MCU Linux driver also bound function 1. CMD52 acknowledged the open-data-path write, but receive length, transmit credits and interrupt status stayed at zero. A 1-bit, 400 kHz test also failed. The card reported a 0 ms CIS enable timeout, accepted IOE=0x02 and still returned IOR=0x00. Wi-Fi and Bluetooth with a Windows peer remain unverified |
 
 ## Testing
