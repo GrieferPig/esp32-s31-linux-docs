@@ -79,6 +79,22 @@ D-Bus 及相关库文件。仅选择 BlueZ 软件包并不足够。见 [post-bui
 [模组和开发板](../hw-reference/modules-and-boards.md)。
 [覆盖层目录](overlay-catalog.md)列出可选控制器。
 
+## ESP32-P4 rev1.3
+
+以下结果适用于连接 5 英寸 Raspberry Pi Touch Display 2 的 Waveshare ESP32-P4-WIFI6-DEV-KIT。使用 `make TARGET=esp32p4 p4-linux` 构建 Linux 和 Buildroot，再用 `p4-fit` 打包原生 U-Boot。P4 镜像不依赖 ESP-IDF。冷启动测试使用 EN 硬复位。
+
+| 功能 | 板上验证 |
+|---|---|
+| U-Boot、Linux 和 Buildroot | 多次冷启动进入双核 Linux shell，执行了文件、管道和 tmpfs 测试 |
+| I²C1、MIPI DSI 和 GT911 | GPIO7/GPIO8 上识别屏幕控制器及 GT911。验证了 720×1280 RGB565 帧缓冲、扫描中断及背光调节。触摸手势待验证 |
+| microSD 和 USB 2.0 高速主机 | 分别识别 SD 卡和经集线器连接的 U 盘，每个设备独立重复读取 1 MiB，散列一致 |
+| RMII 以太网 | 100 Mbps 全双工，获取 IPv4 DHCP 租约。IPv6 发送 32 个 1440 字节请求并全部收到回包，错误计数为零 |
+| I²S 和 ES8311 | 48 kHz 麦克风采集及编解码器数字回环全双工通过。扬声器外放待验证 |
+| 定时器组看门狗、PCNT 和 AHB GDMA | 两个看门狗分别通过启动、喂狗和解除。PCNT 实测 SDIO CLK 和 CMD 边沿。GDMA 音频传输及 SRAM、PSRAM 各一次 1 KiB 按字节验证通过。内核 dmatest 路径仍待排查 |
+| 片上温度传感器 | hwmon 读取约 37.8°C。调低告警阈值触发一次硬件中断，恢复阈值后告警清除 |
+| LEDC PWM | 通过设备树选择 GPIO3 作为通道 0 输出并用 PCNT 实测约 999 Hz。25%、75%、0%、100% 和关闭输出通过。可选输出配置不占用默认引脚 |
+| ESP-Hosted C6 | 冷启动时存在 SDIO 响应超时。重新探测后功能 1 绑定，CMD52 和 CMD53 读取成功，接收长度、发送额度和中断状态均为零。尚无 NG 启动包，Wi‑Fi 和 Windows 蓝牙对端待验证 |
+
 ## 测试
 
 项目提供主机检查与开发板/对端测试程序。HIL 的 `usb-drive` 覆盖 USB 主机存储，不代表 gadget 或全部 USB 类别均受支持。命令、夹具及结果收集见[HIL 测试](../contribute/testing-hil.md)。

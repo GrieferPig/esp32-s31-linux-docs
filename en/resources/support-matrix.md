@@ -84,6 +84,22 @@ and transfer limits, and [Modules and boards](../hw-reference/modules-and-boards
 for default GPIO assignments. The [overlay catalog](overlay-catalog.md) lists
 the controller selections.
 
+## ESP32-P4 rev1.3
+
+These results apply to the Waveshare ESP32-P4-WIFI6-DEV-KIT with a 5-inch Raspberry Pi Touch Display 2. Run `make TARGET=esp32p4 p4-linux` to build Linux and Buildroot, then use `p4-fit` for the native U-Boot image. The P4 image has no ESP-IDF dependency. Cold-boot tests use a hardware reset on EN.
+
+| Feature | Board verification |
+|---|---|
+| U-Boot, Linux and Buildroot | Repeated EN resets reached a dual-hart Linux shell and passed file, pipe and tmpfs checks |
+| I²C1, MIPI DSI and GT911 | Detected the display controller and GT911 on GPIO7/GPIO8. Verified the 720×1280 RGB565 framebuffer, scanout interrupts and backlight. Touch gestures remain untested |
+| microSD and USB 2.0 high-speed host | Detected the microSD card and a USB flash drive on a hub. Two independent 1 MiB reads from each device produced matching hashes |
+| RMII Ethernet | 100 Mbps full duplex with IPv4 DHCP. All 32 IPv6 requests with 1440-byte payloads returned, with zero errors |
+| I²S and ES8311 | Verified 48 kHz microphone capture and simultaneous playback and capture in codec digital loopback. Speaker output remains untested |
+| Timer-group watchdogs, PCNT and AHB GDMA | Armed, serviced and disarmed both watchdogs. PCNT counted edges on the SDIO pins. AHB GDMA transferred audio and passed byte comparisons for one 1 KiB copy in SRAM and one in PSRAM. The kernel dmatest path is still under investigation |
+| On-chip temperature sensor | hwmon reported about 37.8°C. Lowering the alarm threshold triggered one hardware interrupt, and restoring the threshold cleared the alarm |
+| LEDC PWM | A device-tree test routed channel 0 to GPIO3 and measured about 999 Hz through PCNT. Tests covered 25%, 75%, 0%, 100% and disabled output. The default board leaves the output pin available |
+| ESP-Hosted C6 | SDIO commands can time out at cold boot. Reprobing bound function 1 and restored CMD52 and CMD53 reads. Receive length, transmit credits and interrupt status remained zero, with no NG startup packet. Wi-Fi and Bluetooth with a Windows peer remain unverified |
+
 ## Testing
 
 The project includes host tests and board/peer test programs. The HIL
