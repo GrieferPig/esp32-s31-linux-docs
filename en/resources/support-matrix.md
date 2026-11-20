@@ -143,6 +143,10 @@ USB storage autosuspend is opt-in. To reproduce the test for the drive on port `
 A heavier test running two storage hash pipelines with Ethernet traffic hit a no-MMU allocation failure. The failing bFLT process needed an order-7 contiguous allocation and the buddy allocator had no 512 KiB block despite about 7.4 MiB free. A separate 64 MiB microSD read reproduced the same order-7 failure when starting a BusyBox applet, with about 9.1 MiB free. With USB suspended, a 64 MiB read at 256 KiB per call measured 18.00 MiB/s and about 39.5% aggregate CPU with buffered pread, versus 18.19 MiB/s and about 17.8% with a splice pipe drained to /dev/null. The block counts differed by one request and throughput was close to the 40 MHz four-bit bus limit.
 
 
+The Waveshare Touch Display 2 device tree had 900 KiB reserved for firmware rotation and 3 MiB reserved for an OV5647 camera buffer pool. The native DSI driver scans the portrait framebuffer directly and the board has no OV5647. Removing those unused reservations raised boot-time available RAM from 18,364 to 22,336 KiB. The active framebuffer, USB and Ethernet DMA pools, and SD clock configuration remained in use.
+
+On each of two EN cold boots, the board read microSD four times for 64 MiB per pass and started 32 BusyBox applets. It then computed SHA-256 over 16 MiB from microSD and USB in parallel while pinging the Ethernet gateway. Both digests matched their existing baselines and all 80 pings returned on each boot. The second run verified no change in interface error and drop counters. The same workload reproduced an order-7 bFLT allocation failure with the previous DTB. Reducing pageblock size or enabling the allocator's defrag policy also reproduced the failure. With the panel inactive on both test boots, 64 MiB USB buffered reads measured 11.77 MiB/s with the old DTB and 12.02 MiB/s after reclaiming RAM. The panel's previous intermittent 0x45 NACK also occurred with each DTB.
+
 ## Testing
 
 The project includes host tests and board/peer test programs. The HIL
